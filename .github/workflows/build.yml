@@ -86,9 +86,16 @@ jobs:
       - name: Override app version (Calliope)
         if: ${{ inputs.version-override != '' }}
         shell: bash
+        env:
+          HAS_UPDATER_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
         run: |
           sed -i -E 's/"version": "[^"]*"/"version": "${{ inputs.version-override }}"/' src-tauri/tauri.conf.json
-          grep '"version"' src-tauri/tauri.conf.json
+          # Without the updater key, build without update packages (no auto-update).
+          if [ "$HAS_UPDATER_KEY" != "true" ]; then
+            sed -i -E 's/"createUpdaterArtifacts": true/"createUpdaterArtifacts": false/' src-tauri/tauri.conf.json
+            echo "::warning::No TAURI_SIGNING_PRIVATE_KEY secret: building without auto-update packages."
+          fi
+          grep -E '"version"|createUpdaterArtifacts' src-tauri/tauri.conf.json
 
       - name: Get version from tauri.conf.json
         id: get-version
