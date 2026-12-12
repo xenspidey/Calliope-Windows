@@ -12,6 +12,7 @@ mod commands;
 pub mod engine_supervisor;
 mod helpers;
 mod input;
+mod jarvis;
 mod language_detection;
 mod languages;
 mod llm_client;
@@ -396,6 +397,9 @@ fn initialize_core_logic(app_handle: &AppHandle) {
 
     // Create the recording overlay window (hidden by default)
     utils::create_recording_overlay(app_handle);
+
+    // Calliope: Jarvis mode state (its panel is created on first use)
+    jarvis::init(app_handle);
 }
 
 #[tauri::command]
@@ -844,6 +848,17 @@ pub fn run(cli_args: CliArgs) {
         .expect("Failed to export typescript bindings");
 
     let invoke_handler = specta_builder.invoke_handler();
+    let jarvis_handler: Box<dyn Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Sync> =
+        Box::new(tauri::generate_handler![
+            jarvis::jarvis_get_config,
+            jarvis::jarvis_set_config,
+            jarvis::jarvis_test,
+            jarvis::jarvis_speak_test,
+            jarvis::jarvis_stop_speaking,
+            jarvis::jarvis_hide_panel,
+            jarvis::jarvis_get_state,
+            jarvis::jarvis_new_conversation,
+        ]);
 
     // The headless path must run as its own instance (see the single-instance
     // note below), not forward to an already-running app.
@@ -1187,7 +1202,15 @@ pub fn run(cli_args: CliArgs) {
             }
             _ => {}
         })
-        .invoke_handler(invoke_handler)
+        .invoke_handler(move |invoke| {
+            // Calliope's Jarvis commands live outside the generated bindings
+            // so upstream merges stay simple.
+            if jarvis::is_jarvis_command(invoke.message.command()) {
+                jarvis_handler(invoke)
+            } else {
+                invoke_handler(invoke)
+            }
+        })
         .build(tauri::generate_context!())
         .expect("error while building tauri application");
 

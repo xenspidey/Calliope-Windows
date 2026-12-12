@@ -997,6 +997,21 @@ pub fn get_default_settings() -> AppSettings {
             current_binding: default_post_process_shortcut.to_string(),
         },
     );
+    // Calliope: talk to Jarvis instead of typing.
+    #[cfg(target_os = "macos")]
+    let default_jarvis_shortcut = "option+ctrl+space";
+    #[cfg(not(target_os = "macos"))]
+    let default_jarvis_shortcut = "ctrl+alt+space";
+    bindings.insert(
+        "jarvis".to_string(),
+        ShortcutBinding {
+            id: "jarvis".to_string(),
+            name: "Talk to Jarvis".to_string(),
+            description: "Sends what you say to Jarvis and reads or shows the reply.".to_string(),
+            default_binding: default_jarvis_shortcut.to_string(),
+            current_binding: default_jarvis_shortcut.to_string(),
+        },
+    );
     bindings.insert(
         "cancel".to_string(),
         ShortcutBinding {

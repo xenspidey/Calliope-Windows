@@ -134,6 +134,8 @@ pub trait ShortcutAction: Send + Sync {
 // Transcribe Action
 struct TranscribeAction {
     post_process: bool,
+    /// Calliope: send the words to Jarvis instead of typing them.
+    jarvis: bool,
 }
 
 /// Field name for structured output JSON schema
@@ -518,6 +520,9 @@ impl ShortcutAction for TranscribeAction {
         let start_time = Instant::now();
         debug!("TranscribeAction::start called for binding: {}", binding_id);
 
+        // Starting to talk interrupts Jarvis if it's speaking.
+        crate::jarvis::stop_speaking(app);
+
         // Load model in the background
         let tm = app.state::<Arc<TranscriptionManager>>();
         let rm = app.state::<Arc<AudioRecordingManager>>();
@@ -737,6 +742,7 @@ impl ShortcutAction for TranscribeAction {
 
         let binding_id = binding_id.to_string(); // Clone binding_id for the async task
         let post_process = self.post_process;
+        let jarvis = self.jarvis;
         let cancel_generation = rm.cancel_generation();
 
         tauri::async_runtime::spawn(async move {
@@ -869,6 +875,26 @@ impl ShortcutAction for TranscribeAction {
                                 ) {
                                     error!("Failed to save history entry: {}", err);
                                 }
+                            }
+
+                            // Calliope: the Jarvis shortcut hands the words to
+                            // Jarvis instead of pasting them.
+                            if jarvis {
+                                let text = processed.final_text;
+                                if text.trim().is_empty() {
+                                    finish_without_text(&ah, input_silent, sample_count, stop_time);
+                                } else {
+                                    utils::hide_recording_overlay(&ah);
+                                    set_tray_state(&ah, TrayIconState::Idle);
+                                    emit_transcription_complete(
+                                        &ah,
+                                        TranscriptionOutcome::Typed,
+                                        sample_count,
+                                        stop_time,
+                                    );
+                                    crate::jarvis::handle_utterance(&ah, text);
+                                }
+                                return;
                             }
 
                             // The user's hook only changes what gets pasted;
@@ -1093,11 +1119,22 @@ pub static ACTION_MAP: Lazy<HashMap<String, Arc<dyn ShortcutAction>>> = Lazy::ne
         "transcribe".to_string(),
         Arc::new(TranscribeAction {
             post_process: false,
+            jarvis: false,
         }) as Arc<dyn ShortcutAction>,
     );
     map.insert(
         "transcribe_with_post_process".to_string(),
-        Arc::new(TranscribeAction { post_process: true }) as Arc<dyn ShortcutAction>,
+        Arc::new(TranscribeAction {
+            post_process: true,
+            jarvis: false,
+        }) as Arc<dyn ShortcutAction>,
+    );
+    map.insert(
+        "jarvis".to_string(),
+        Arc::new(TranscribeAction {
+            post_process: false,
+            jarvis: true,
+        }) as Arc<dyn ShortcutAction>,
     );
     map.insert(
         "cancel".to_string(),
