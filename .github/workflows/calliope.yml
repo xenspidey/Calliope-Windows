@@ -1,0 +1,77 @@
+name: "Calliope Windows"
+
+# Calliope (this fork) ships Windows x64 only. Every push to main builds a
+# signed-for-updater installer and publishes release v0.1.<run>, which the
+# in-app updater picks up from releases/latest. PRs build without releasing.
+# Needs repo secret TAURI_SIGNING_PRIVATE_KEY (updater key, no password).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: calliope-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      release-id: ${{ steps.release.outputs.result }}
+    steps:
+      - id: version
+        run: echo "version=0.1.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+      - id: release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/github-script@v9
+        with:
+          result-encoding: string
+          script: |
+            const v = "${{ steps.version.outputs.version }}";
+            const { data } = await github.rest.repos.createRelease({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              tag_name: `v${v}`,
+              target_commitish: context.sha,
+              name: `Calliope ${v}`,
+              body: `Windows build of ${context.sha.slice(0, 7)}. Install: Calliope_${v}_x64-setup.exe. Installed copies update themselves.`,
+              draft: true,
+            });
+            return String(data.id);
+
+  build:
+    needs: prepare
+    uses: ./.github/workflows/build.yml
+    with:
+      platform: windows-latest
+      target: x86_64-pc-windows-msvc
+      # Passes the updater signing key through; Windows code signing is off
+      # because tauri.conf.json has no signCommand.
+      sign-binaries: true
+      asset-prefix: calliope
+      upload-artifacts: true
+      release-id: ${{ needs.prepare.outputs.release-id }}
+      version-override: ${{ needs.prepare.outputs.version }}
+    secrets: inherit
+
+  publish:
+    needs: [prepare, build]
+    if: needs.prepare.outputs.release-id != ''
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Publish release and keep the 10 newest
+        run: |
+          gh release edit "v${{ needs.prepare.outputs.version }}" --draft=false --latest
+          gh release list --limit 100 --json tagName,createdAt,isDraft \
+            -q '[.[] | select(.isDraft | not)] | sort_by(.createdAt) | reverse | .[10:] | .[].tagName' |
+            while read -r tag; do gh release delete "$tag" --yes --cleanup-tag; done

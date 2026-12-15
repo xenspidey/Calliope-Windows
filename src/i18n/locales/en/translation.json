@@ -19,7 +19,8 @@
     "postProcessing": "Post Process",
     "history": "History",
     "debug": "Debug",
-    "about": "About"
+    "about": "About",
+    "jarvis": "Jarvis"
   },
   "onboarding": {
     "customModelDescription": "Not officially supported",
@@ -348,6 +349,10 @@
           "transcribe_with_post_process": {
             "name": "Post-Processing Hotkey",
             "description": "Optional: A dedicated hotkey that always applies AI post-processing to your transcription."
+          },
+          "jarvis": {
+            "name": "Talk to Jarvis",
+            "description": "Press, speak, press again: your words go to Jarvis instead of being typed. Pressing it while Jarvis talks interrupts him."
           }
         },
         "errors": {
@@ -996,5 +1001,90 @@
     "learnMore": "How to fix",
     "recorderBlocked": "Can't record shortcuts right now — macOS Secure Input is blocking key events. Resolve the Secure Input warning first.",
     "dismiss": "Dismiss"
+  },
+  "jarvis": {
+    "groups": {
+      "hotkey": "Hotkey",
+      "server": "Jarvis server",
+      "replies": "Replies",
+      "conversation": "Conversation"
+    },
+    "url": {
+      "title": "Server address",
+      "description": "Hermes API server. At home or over Tailscale: http://xen-jarvis:8642"
+    },
+    "apiKey": {
+      "title": "API key",
+      "description": "Leave empty to read the key from the key file below.",
+      "placeholderSet": "Saved (hidden). Type to replace.",
+      "placeholderEmpty": "Paste key, or use the key file",
+      "clear": "Clear"
+    },
+    "keyFile": {
+      "title": "Key file",
+      "description": "Plain-text file whose first line is the key. Used when no key is saved above."
+    },
+    "keySource": {
+      "inline": "Using the saved key.",
+      "file": "Using the key file.",
+      "none": "No key found yet."
+    },
+    "model": {
+      "title": "Model",
+      "description": "Model name sent to Hermes. Leave as hermes-agent unless told otherwise."
+    },
+    "test": {
+      "button": "Test connection",
+      "testing": "Testing…"
+    },
+    "replyMode": {
+      "title": "Reply mode",
+      "description": "Auto talks back when a Bluetooth headset is your output, and shows text otherwise.",
+      "auto": "Auto (voice with Bluetooth headset)",
+      "voice": "Always speak",
+      "text": "Always text"
+    },
+    "output": {
+      "title": "Current output",
+      "bluetooth": "Bluetooth headset: Jarvis will talk back.",
+      "other": "Not Bluetooth: Jarvis will reply in text."
+    },
+    "voice": {
+      "title": "Voice",
+      "description": "Windows voice used for replies.",
+      "default": "System default",
+      "test": "Test voice"
+    },
+    "rate": {
+      "title": "Speaking speed",
+      "description": "1.0 is normal."
+    },
+    "title": {
+      "title": "Address me as",
+      "description": "How Jarvis addresses you, e.g. sir. Leave empty for none."
+    },
+    "memory": {
+      "title": "Remember follow-ups for (minutes)",
+      "description": "Questions within this time continue the same conversation."
+    },
+    "exit": {
+      "title": "Goodbye phrases",
+      "description": "Comma-separated. Saying one ends the conversation."
+    },
+    "panel": {
+      "title": "Hide reply panel after (seconds)",
+      "description": "0 keeps it until you close it."
+    },
+    "newConversation": "Start a new conversation",
+    "notWindows": "Spoken replies need Windows; replies show as text here.",
+    "panelUi": {
+      "you": "You",
+      "jarvis": "Jarvis",
+      "thinking": "Thinking…",
+      "speaking": "Speaking…",
+      "stop": "Stop",
+      "close": "Close",
+      "empty": "Press your Jarvis hotkey and ask something."
+    }
   }
 }

@@ -957,8 +957,9 @@ fn ensure_post_process_defaults(settings: &mut AppSettings) -> bool {
 pub const SETTINGS_STORE_PATH: &str = "settings_store.json";
 
 pub fn get_default_settings() -> AppSettings {
+    // Calliope: Ctrl+Space is taken on Brian's PCs.
     #[cfg(target_os = "windows")]
-    let default_shortcut = "ctrl+space";
+    let default_shortcut = "ctrl+j";
     #[cfg(target_os = "macos")]
     let default_shortcut = "option+space";
     #[cfg(target_os = "linux")]
@@ -995,6 +996,22 @@ pub fn get_default_settings() -> AppSettings {
                 .to_string(),
             default_binding: default_post_process_shortcut.to_string(),
             current_binding: default_post_process_shortcut.to_string(),
+        },
+    );
+    // Calliope: talk to Jarvis instead of typing.
+    // (Ctrl+Alt+Space is Claude's hotkey on Windows.)
+    #[cfg(target_os = "macos")]
+    let default_jarvis_shortcut = "option+ctrl+space";
+    #[cfg(not(target_os = "macos"))]
+    let default_jarvis_shortcut = "ctrl+alt+j";
+    bindings.insert(
+        "jarvis".to_string(),
+        ShortcutBinding {
+            id: "jarvis".to_string(),
+            name: "Talk to Jarvis".to_string(),
+            description: "Sends what you say to Jarvis and reads or shows the reply.".to_string(),
+            default_binding: default_jarvis_shortcut.to_string(),
+            current_binding: default_jarvis_shortcut.to_string(),
         },
     );
     bindings.insert(
