@@ -999,12 +999,11 @@ pub fn get_default_settings() -> AppSettings {
         },
     );
     // Calliope: talk to Jarvis instead of typing.
+    // (Ctrl+Alt+Space is Claude's hotkey on Windows.)
     #[cfg(target_os = "macos")]
     let default_jarvis_shortcut = "option+ctrl+space";
-    #[cfg(target_os = "linux")] // Linux's dictation default is already ctrl+alt+space
+    #[cfg(not(target_os = "macos"))]
     let default_jarvis_shortcut = "ctrl+alt+j";
-    #[cfg(not(any(target_os = "macos", target_os = "linux")))]
-    let default_jarvis_shortcut = "ctrl+alt+space";
     bindings.insert(
         "jarvis".to_string(),
         ShortcutBinding {

@@ -5,7 +5,7 @@ This is Brian's fork of [Handy](https://github.com/cjpais/handy) (MIT): local, o
 ## What it does
 
 - **Dictate anywhere** (Handy, unchanged): press `Ctrl+J`, talk, and press again. The text is typed into whatever has focus. Pick **Parakeet V2** under Models, which is the same engine as the phone.
-- **Talk to Jarvis**: press `Ctrl+Alt+Space`, talk, and press again. Your words go to Jarvis (the Hermes agent on xen-jarvis) instead of being typed.
+- **Talk to Jarvis**: press `Ctrl+Alt+J`, talk, and press again. Your words go to Jarvis (the Hermes agent on xen-jarvis) instead of being typed.
   - **Replies:** when the default output is a **Bluetooth headset**, Jarvis talks back using a Windows voice. Otherwise the reply appears as text in a small panel at the bottom right. Settings → Jarvis can force voice or text.
   - **Follow-ups:** questions within 10 minutes continue the same conversation. "That's all for now, Jarvis" ends it.
   - **Interrupting:** pressing either hotkey while Jarvis talks stops the speech. If a reply takes more than 6 seconds, Jarvis says "One moment, sir".
